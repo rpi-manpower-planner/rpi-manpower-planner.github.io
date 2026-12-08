@@ -2,7 +2,7 @@
 
 A planner for the RPI Training Department: trainers, courses, sections, weekly hours, rooms, labs and workshops, and the weekly timetable, for batches that start at different times (for example one batch in August, the next in October, the next in January).
 
-**Website:** https://abdulazizbinhadyan-star.github.io/rpi-manpower-planner/ — sign in with the account your planner admin gave you.
+**Website:** https://rpi-manpower-planner.github.io/ — sign in with the account your planner admin gave you.
 
 The website holds only the program. All data (trainers, plans, timetables) lives in a database that only signed-in members can read.
 
