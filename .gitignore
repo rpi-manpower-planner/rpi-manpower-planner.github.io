@@ -1,0 +1,24 @@
+# Private: staff data, plans and the files built with data inside. Never in the public repository.
+data/
+*.xlsx
+RPI-Manpower-Planner.html
+RPI-Plan-*.json
+publish/
+
+# Older one-off scripts that carry names or read private data files
+src/extract.py
+src/plan_s2_ops.py
+src/plan_s2_from_s1.py
+src/plan_bundle.py
+src/plan_s2_rebuild.js
+
+# Local tools and caches
+.claude/
+__pycache__/
+node_modules/
+.env
+.env.*
+*.log
+
+# Internal review notes (security details): kept local
+AUDIT-REPORT.md

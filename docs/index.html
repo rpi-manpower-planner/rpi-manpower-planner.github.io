@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://vnwbpofwfjqlosokjxzn.supabase.co wss://vnwbpofwfjqlosokjxzn.supabase.co; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f2623">
+<title>RPI Manpower Planner</title>
+<meta name="description" content="Training Department planner: trainers, courses, sections, rooms and timetables. Sign in to use it.">
+<link rel="preconnect" href="https://vnwbpofwfjqlosokjxzn.supabase.co" crossorigin>
+<link rel="prefetch" href="assets/app.js?v=b4de262e98" as="script">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=b8c6e071a7">
+</head>
+<body>
+<div class="gate" id="gate"><div class="gate-card"><div class="gate-load" role="status"><span class="gate-spin" aria-hidden="true"></span><span>Loading… · جارٍ التحميل…</span></div></div></div>
+<button class="skip" type="button" data-act="skip">Skip to content</button>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><div class="brand-mark"><span>RPI</span></div><div><b id="brandName">Manpower Planner</b><small id="brandSub">Training Department · RPI</small></div></div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="rail-foot" id="railFoot"></div>
+  </aside>
+  <main class="main">
+    <header class="topbar" id="top"></header>
+    <div class="work" id="view" tabindex="-1"></div>
+  </main>
+</div>
+<div id="drawerHost"></div>
+<div id="modalHost"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+<noscript><p style="padding:24px">This planner needs JavaScript.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
+<script src="assets/config.js?v=a7f943881b"></script>
+<script src="assets/extract.js?v=8b72b2ad81"></script>
+<script src="assets/cloud.js?v=02cfea86cc"></script>
+</body>
+</html>

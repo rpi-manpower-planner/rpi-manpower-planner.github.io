@@ -1,0 +1,9 @@
+{
+ "note": "Public settings for the website build. The publishable key is meant to be public: every table is protected by sign-in rules (row level security).",
+ "supabaseUrl": "https://vnwbpofwfjqlosokjxzn.supabase.co",
+ "publishableKey": "sb_publishable_aW3y-CgdkESJsr5Y3R5gGA_JHctILSs",
+ "supabaseJs": {
+  "url": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
+  "integrity": "sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ="
+ }
+}
