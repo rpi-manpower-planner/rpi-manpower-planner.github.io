@@ -92,8 +92,60 @@ async function importData(body: Record<string, unknown>) {
   const { error } = await admin.from('app_meta').upsert(upserts);
   if (error) throw error;
   const seed = rows.seed as { meta?: { version?: string; sheetModified?: string } } | undefined;
-  await log({ id: '', name: 'Sheet sync' }, 'Loaded the Manpower sheet data', `${upserts.map((u) => u.key).join(', ')}${seed?.meta ? ` · version ${seed.meta.version} · sheet ${seed.meta.sheetModified}` : ''}`);
-  return reply({ ok: true, keys: upserts.map((u) => u.key) });
+  const plans = rows.bundle ? await refreshSheetPlans(rows.bundle as Bundle) : { added: [], updated: [] };
+  const planNote = [plans.added.length ? `added ${plans.added.join(', ')}` : '', plans.updated.length ? `updated ${plans.updated.join(', ')}` : ''].filter(Boolean).join(' · ');
+  await log({ id: '', name: 'Sheet sync' }, 'Loaded the Manpower sheet data', `${upserts.map((u) => u.key).join(', ')}${seed?.meta ? ` · version ${seed.meta.version} · sheet ${seed.meta.sheetModified}` : ''}${planNote ? ` · plans ${planNote}` : ''}`);
+  return reply({ ok: true, keys: upserts.map((u) => u.key), plans });
+}
+
+// Plans A/B/C from the sheet follow it on the server right away, with the same rule the planner uses when a page opens:
+// a new sheet plan is added (unless a person deleted it before), an untouched one is replaced, an edited one is left
+// alone (the planner adds the fresh copy beside it on the next visit). Open pages get the change live.
+type Plan = { id?: unknown; rev?: unknown; name?: unknown; data?: Record<string, unknown> };
+type Bundle = { plans?: Plan[] };
+const PLAN_ID = /^[A-Za-z0-9_.-]{1,80}$/;
+const shippedLog = (e: { auto?: unknown; msg?: unknown }) => !!e?.auto || /^S2 (built from S1|rebuilt from scratch)/.test(String(e?.msg ?? ''));
+async function refreshSheetPlans(bundle: Bundle) {
+  const out = { added: [] as string[], updated: [] as string[] };
+  const list = (Array.isArray(bundle?.plans) ? bundle.plans : []).filter((p) =>
+    typeof p?.id === 'string' && PLAN_ID.test(p.id) && typeof p.rev === 'string' && p.rev && p.data && typeof p.data === 'object');
+  if (!list.length) return out;
+  const { data: dbRow, error: dbErr } = await admin.from('app_meta').select('value, version').eq('key', 'db').maybeSingle();
+  if (dbErr) throw dbErr;
+  if (!dbRow?.value) return out; // nobody has opened the planner yet: the first visit builds the plan list
+  const shared = dbRow.value as { bundled?: string[]; bundledRev?: Record<string, string> };
+  const bundled = Array.isArray(shared.bundled) ? [...shared.bundled] : [];
+  const revs: Record<string, string> = { ...(shared.bundledRev ?? {}) };
+  const now = new Date().toISOString();
+  for (const pl of list) {
+    const id = pl.id as string, rev = pl.rev as string, name = text(pl.name, 200) || id;
+    const { data: sc, error } = await admin.from('scenarios').select('id, data, meta, version').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!bundled.includes(id)) { // a plan the planner has never listed
+      bundled.push(id);
+      revs[id] = rev;
+      if (sc) continue;
+      const { error: insErr } = await admin.from('scenarios').insert({ id, name, data: pl.data, meta: { created: now, updated: now } });
+      if (insErr && insErr.code !== '23505') throw insErr;
+      if (!insErr) out.added.push(name);
+      continue;
+    }
+    if (revs[id] === rev || !sc) continue; // already current, or a person deleted it: leave it gone
+    const log = Array.isArray((sc.data as { log?: unknown })?.log) ? ((sc.data as { log: { auto?: unknown; msg?: unknown }[] }).log) : [];
+    if (!log.every(shippedLog)) continue; // edited by someone: the planner keeps theirs and adds the new copy beside it
+    const { data: upd, error: updErr } = await admin.from('scenarios')
+      .update({ name, data: pl.data, meta: { ...((sc.meta as Record<string, unknown>) ?? {}), updated: now } })
+      .eq('id', id).eq('version', sc.version).select('id').maybeSingle();
+    if (updErr) throw updErr;
+    if (!upd) continue; // changed a moment ago: the planner sorts it out on the next visit
+    revs[id] = rev;
+    out.updated.push(name);
+  }
+  if (out.added.length || out.updated.length || bundled.length !== (shared.bundled ?? []).length) {
+    const { error: metaErr } = await admin.from('app_meta').update({ value: { ...shared, bundled, bundledRev: revs } }).eq('key', 'db').eq('version', dbRow.version);
+    if (metaErr) throw metaErr; // a page that saved meanwhile simply refreshes the same plan again on its next visit
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
