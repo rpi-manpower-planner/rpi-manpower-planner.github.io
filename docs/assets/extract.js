@@ -536,6 +536,9 @@
       let note;
       try { note = planNote(wb, sheet); } catch (e) { note = null; }
       if (!note) continue;
+      // The tab's own name wins over the note: a "Plan C ..." tab whose note was copied from Plan B is Plan C.
+      const named = /^\s*plan\s+([A-Z])\b/i.exec(sheet);
+      if (named) note.letter = named[1].toUpperCase();
       if (plans.some(p => p.letter === note.letter)) continue;
       const s = sheet === MAIN_S2 ? JSON.parse(JSON.stringify(seed)) : extractPlan(wb, sheet, sheetModified);
       const moved = applyNote(s, note);
