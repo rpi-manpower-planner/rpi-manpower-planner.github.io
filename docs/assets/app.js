@@ -3803,8 +3803,8 @@ function addPlans(list, rev0, { readd = false } = {}) {
     DB.bundledRev[pl.id] = rev;
     const sc = DB.scenarios[pl.id];
     if (!sc) return; // the user deleted it: leave it gone
-    if ((sc.data.log || []).every(shippedLog)) { // untouched: refresh in place
-      sc.data = migrate(clone(pl.data)); sc.name = pl.name; sc.updated = new Date().toISOString();
+    if ((sc.data.log || []).every(shippedLog)) { // untouched: refresh the data in place (a name someone gave it stays)
+      sc.data = migrate(clone(pl.data)); sc.updated = new Date().toISOString();
       out.updated.push(pl.name);
     } else { // edited: keep the user's copy and add the refreshed one beside it
       const id = pl.id + '-' + rev;

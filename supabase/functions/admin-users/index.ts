@@ -99,7 +99,7 @@ async function importData(body: Record<string, unknown>) {
 }
 
 // Plans A/B/C from the sheet follow it on the server right away, with the same rule the planner uses when a page opens:
-// a new sheet plan is added (unless a person deleted it before), an untouched one is replaced, an edited one is left
+// a new sheet plan is added (unless a person deleted it before), an untouched one gets the new data, an edited one is left
 // alone (the planner adds the fresh copy beside it on the next visit). Open pages get the change live.
 type Plan = { id?: unknown; rev?: unknown; name?: unknown; data?: Record<string, unknown> };
 type Bundle = { plans?: Plan[] };
@@ -133,8 +133,8 @@ async function refreshSheetPlans(bundle: Bundle) {
     if (revs[id] === rev || !sc) continue; // already current, or a person deleted it: leave it gone
     const log = Array.isArray((sc.data as { log?: unknown })?.log) ? ((sc.data as { log: { auto?: unknown; msg?: unknown }[] }).log) : [];
     if (!log.every(shippedLog)) continue; // edited by someone: the planner keeps theirs and adds the new copy beside it
-    const { data: upd, error: updErr } = await admin.from('scenarios')
-      .update({ name, data: pl.data, meta: { ...((sc.meta as Record<string, unknown>) ?? {}), updated: now } })
+    const { data: upd, error: updErr } = await admin.from('scenarios') // the data only: a name someone gave the plan stays
+      .update({ data: pl.data, meta: { ...((sc.meta as Record<string, unknown>) ?? {}), updated: now } })
       .eq('id', id).eq('version', sc.version).select('id').maybeSingle();
     if (updErr) throw updErr;
     if (!upd) continue; // changed a moment ago: the planner sorts it out on the next visit
